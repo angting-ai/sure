@@ -1880,6 +1880,18 @@ class Family::AutoTransferMatchableTest < ActiveSupport::TestCase
     assert_equal "funds_movement", inflow_entry.entryable.kind
   end
 
+  test "does not match a leg of a refund link as a transfer" do
+    purchase = create_transaction(date: 10.days.ago.to_date, account: @credit_card, amount: 500)
+    outflow = create_transaction(date: 1.day.ago.to_date, account: @depository, amount: 500)
+    refund = create_transaction(date: Date.current, account: @other_asset, amount: -500)
+    Refund.link!(refund: refund.transaction, purchase: purchase.transaction)
+
+    assert_no_difference -> { Transfer.count } do
+      @family.auto_match_transfers!
+    end
+    assert_nil outflow.transaction.reload.transfer
+  end
+
   private
     def auto_match_and_confirm_transfers!
       @family.auto_match_transfers!

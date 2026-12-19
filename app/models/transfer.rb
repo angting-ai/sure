@@ -15,6 +15,7 @@ class Transfer < ApplicationRecord
   validate :transfer_has_opposite_amounts
   validate :transfer_within_date_range
   validate :transfer_has_same_family
+  validate :legs_not_refund_linked, if: -> { new_record? || will_save_change_to_inflow_transaction_id? || will_save_change_to_outflow_transaction_id? }
 
   # Runs on every destroy, including the cascade when one leg's transaction
   # (or its entry) is deleted, so the surviving leg never keeps a transfer kind
@@ -374,6 +375,12 @@ class Transfer < ApplicationRecord
       if inflow_entry.currency == outflow_entry.currency
         errors.add(:base, :opposite_amounts) if inflow_amount_raw + outflow_amount_raw != 0
       end
+    end
+
+    # A refund or a refunded purchase is spending, not money moving between
+    # accounts. Unlink the refund first.
+    def legs_not_refund_linked
+      errors.add(:base, :refund_linked) if [ inflow_transaction, outflow_transaction ].compact.any?(&:refund_linked?)
     end
 
     def transfer_within_date_range

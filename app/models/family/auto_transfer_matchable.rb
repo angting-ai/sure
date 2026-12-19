@@ -551,6 +551,17 @@ module Family::AutoTransferMatchable
       "(:exclude_same_connection_pairs = FALSE OR NOT (#{exclusions.map { |sql| "(#{sql})" }.join(" OR ")}))"
     end
 
+    # A leg of a refund link is spending, so it is never offered as a transfer.
+    def refund_exclusion_condition_sql
+      <<~SQL.squish
+        NOT EXISTS (
+          SELECT 1 FROM refunds
+          WHERE refunds.inflow_transaction_id IN (inflow_candidates.entryable_id, outflow_candidates.entryable_id) OR
+            refunds.outflow_transaction_id IN (inflow_candidates.entryable_id, outflow_candidates.entryable_id)
+        )
+      SQL
+    end
+
     # Mirrors Account.writable_by for the `writers` row: owner or full_control share.
     def writer_can_write_sql(accounts_alias)
       <<~SQL.squish
@@ -621,6 +632,7 @@ module Family::AutoTransferMatchable
     # swallow the remainder of the query. Put explanatory comments here in Ruby instead.
     def transfer_match_candidates_sql
       provider_exclusion_condition = provider_exclusion_condition_sql
+      refund_exclusion_condition = refund_exclusion_condition_sql
 
       <<~SQL.squish
         SELECT transfer_match_candidates.*
@@ -682,6 +694,7 @@ module Family::AutoTransferMatchable
             (:on_or_after IS NULL OR inflow_candidates.date >= :on_or_after OR outflow_candidates.date >= :on_or_after) AND
             (:include_rejected = TRUE OR rejected_transfers.id IS NULL) AND
             #{provider_exclusion_condition} AND
+            #{refund_exclusion_condition} AND
             #{common_writer_condition_sql}
           UNION ALL
           SELECT
@@ -783,6 +796,7 @@ module Family::AutoTransferMatchable
               inflow_txns.category_id = outflow_txns.category_id
             ) AND
             #{provider_exclusion_condition} AND
+            #{refund_exclusion_condition} AND
             #{common_writer_condition_sql}
         ) transfer_match_candidates
         ORDER BY

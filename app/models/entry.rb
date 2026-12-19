@@ -78,6 +78,9 @@ class Entry < ApplicationRecord
 
   validate :cannot_unexclude_split_parent
   validate :split_child_date_matches_parent
+  # Only user edits are held to a refund link's rules. A bank sync saves
+  # without this context, so it can never make a linked entry unsavable.
+  validate :refund_link_rules_still_hold, on: :user_edit
 
   # new_record? && import_id.blank? keeps this to genuinely new manual
   # entries -- excludes CSV imports (which have their own, separately
@@ -97,6 +100,7 @@ class Entry < ApplicationRecord
 
   before_destroy :prevent_individual_child_deletion, if: :split_child?
   after_save :track_earliest_saved_date, if: :saved_change_to_date?
+  after_save -> { entryable.release_refund_links_after_sign_change! }, if: -> { transaction? && saved_change_to_amount? }
 
   # Any other write of `excluded` (a user toggling it, a reconciliation) ends the
   # "excluded automatically" state, so a later booking cannot override it. This
@@ -1158,6 +1162,49 @@ class Entry < ApplicationRecord
       return unless excluded_changed?(from: true, to: false) && split_parent?
 
       errors.add(:excluded, "cannot be toggled off for a split transaction")
+    end
+
+    # A user edit may not move a refund before its purchase, push the refunds
+    # past the purchase amount, or move a purchase after its refunds. Only the
+    # attribute that changed is checked, so an unrelated edit to an entry whose
+    # link drifted through a sync still saves.
+    def refund_link_rules_still_hold
+      return unless transaction? && (amount_changed? || date_changed?)
+      return unless amount.negative? || amount.positive?
+
+      if amount.negative? && (link = entryable.refund_as_inflow)&.confirmed?
+        refund_edit_fits_purchase(link)
+      elsif amount.positive?
+        purchase_edit_keeps_refunds(entryable.refunds_as_outflow.select(&:confirmed?))
+      end
+    end
+
+    def refund_edit_fits_purchase(link)
+      purchase = link.purchase_entry
+      return unless purchase
+
+      errors.add(:date, :before_refunded_purchase) if date_changed? && date < purchase.date
+      return unless amount_changed?
+
+      remaining = link.outflow_transaction.refundable_remaining(excluding: link)
+      converted = begin
+        amount_money.abs.exchange_to(purchase.currency, date: date)
+      rescue Money::ConversionError
+        nil
+      end
+      errors.add(:amount, :exceeds_refunded_purchase, remaining: remaining.format) if remaining && converted && converted > remaining
+    end
+
+    def purchase_edit_keeps_refunds(links)
+      return if links.empty?
+
+      if date_changed? && (earliest = links.filter_map { |link| link.refund_entry&.date }.min) && date > earliest
+        errors.add(:date, :after_its_refunds, date: I18n.l(earliest))
+      end
+      return unless amount_changed?
+
+      refunded = entryable.refunded_amount
+      errors.add(:amount, :below_refunded, refunded: refunded.format) if refunded && amount_money < refunded
     end
 
     def split_child_date_matches_parent

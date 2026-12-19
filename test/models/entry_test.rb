@@ -753,6 +753,47 @@ class EntryTest < ActiveSupport::TestCase
     assert_not entry.reload.user_modified?
   end
 
+  test "a user edit can't take a purchase below what was refunded or after its refunds" do
+    purchase = create_transaction(account: accounts(:credit_card), amount: 200, date: Date.new(2026, 11, 3))
+    refund = create_transaction(account: accounts(:depository), amount: -80, date: Date.new(2026, 12, 3))
+    Refund.link!(refund: refund.transaction, purchase: purchase.transaction)
+
+    purchase.reload.amount = 50
+    assert_not purchase.save(context: :user_edit)
+    assert_includes purchase.errors[:amount], "can't be less than the $80.00 already refunded"
+
+    purchase.reload.date = Date.new(2026, 12, 10)
+    assert_not purchase.save(context: :user_edit)
+    assert purchase.errors.of_kind?(:date, :after_its_refunds)
+
+    purchase.reload.amount = 80
+    assert purchase.save(context: :user_edit)
+  end
+
+  test "a user edit can't move a refund before its purchase or above what is left" do
+    purchase = create_transaction(account: accounts(:credit_card), amount: 200, date: Date.new(2026, 11, 3))
+    refund = create_transaction(account: accounts(:depository), amount: -80, date: Date.new(2026, 12, 3))
+    Refund.link!(refund: refund.transaction, purchase: purchase.transaction)
+
+    refund.reload.date = Date.new(2026, 11, 1)
+    assert_not refund.save(context: :user_edit)
+    assert_includes refund.errors[:date], "can't be before the purchase it refunds"
+
+    refund.reload.amount = -250
+    assert_not refund.save(context: :user_edit)
+    assert_includes refund.errors[:amount], "can't be more than the $200.00 left to refund on its purchase"
+  end
+
+  test "an unrelated user edit saves even when a sync let the link drift" do
+    purchase = create_transaction(account: accounts(:credit_card), amount: 200, date: Date.new(2026, 11, 3))
+    refund = create_transaction(account: accounts(:depository), amount: -80, date: Date.new(2026, 12, 3))
+    Refund.link!(refund: refund.transaction, purchase: purchase.transaction)
+    purchase.reload.update!(amount: 50)
+
+    purchase.name = "Zalando order"
+    assert purchase.save(context: :user_edit)
+  end
+
   private
     def create_pending(account, date:, amount:)
       create_transaction(
