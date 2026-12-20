@@ -41,3 +41,5 @@ zh-TW:
       expense: 支出
       income: 收入
       transfer: 轉帳
+    ai_served_by:
+      switched: '%{answered}（由 %{from} 切換）'
