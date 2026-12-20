@@ -1,0 +1,15 @@
+---
+zh-TW:
+  ai:
+    availability:
+      down:
+        admin: 無法使用「%{feature}」功能：%{endpoint} %{problem}。請到「設定 → AI 健康狀態」查看。
+        member: 無法使用「%{feature}」功能：%{endpoint} %{problem}。
+    down:
+      model_missing: 沒有該模型
+      no_credit: 額度已用完
+      rate_limited: 暫時不再接受請求
+      timeout: 沒有及時回應
+      unauthorized: 拒絕了金鑰
+      unreachable: 無法連線
+      upstream: 發生故障
