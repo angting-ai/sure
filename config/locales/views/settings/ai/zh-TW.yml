@@ -47,9 +47,9 @@ zh-TW:
           reset: 重設為預設值
           turn_off: 關
           turn_off_title: 關閉您家中的 %{feature} 電源嗎？
-          turn_off_body: 在您重置之前，您的家庭不會使用 AI 來實現此功能。
+          turn_off_body: 在您重設之前，您的家庭不會在這項功能使用 AI。
         index:
-          key_help: 當您為其端點新增伺服器模型時，伺服器模型將在您的金鑰上運行，否則將在伺服器的金鑰上運行。
+          key_help: 如果您已為伺服器模型的端點新增自己的金鑰，它會使用您的金鑰執行，否則使用伺服器的金鑰。
           keys_link: 鑰匙和支出
           subtitle: 每個功能適用於您的家庭的型號。您尚未自訂的功能使用伺服器的路由。
           title: 我們的路線
@@ -91,7 +91,7 @@ zh-TW:
         index:
           add_model: 新增型號
           keys: 按鍵
-          keys_subtitle: 将您家庭自己的密钥添加到端点。您對它的呼叫然後使用您的密鑰，並且您需要付費。
+          keys_subtitle: 為端點新增您家庭自己的金鑰。之後透過它的呼叫會使用您的金鑰，費用由您支付。
           models_need_key: 在上面添加一個鍵即可添加您自己的模型。
           no_endpoints: 該伺服器還沒有雲端點。
           no_limit: 無限制
@@ -99,13 +99,13 @@ zh-TW:
           on_our_keys: 在我們的鑰匙上
           on_server_keys: 在伺服器的金鑰上
           our_models: 我們的型號
-          our_models_subtitle: 您新增的模型在您自己的金鑰上運行，而不是在伺服器的金鑰上運行。
+          our_models_subtitle: 您新增的模型一律使用您自己的金鑰執行，不會用到伺服器的金鑰。
           own_limit: 我們的每月限額（美元）
           own_limit_help: 在限制下，我們鑰匙上的付費型號截止到 1 日。免費模型繼續運作。
-          save_limit: 保存限額
+          save_limit: 儲存限額
           server_limit_help: 您的伺服器管理員設定了此限制。
           spending: 開支
-          spending_subtitle: 本月的人工智慧支出（以美元為單位）。它在 1 日重置 (UTC)。
+          spending_subtitle: 本月的 AI 支出（美元），每月 1 日重設（UTC）。
           title: 鑰匙和支出
         limit:
           invalid: 限制必須是零或更多的金額，或空白表示沒有限制。
@@ -128,11 +128,11 @@ zh-TW:
           working: 在職的
         update:
           saved: 密鑰已儲存為 %{endpoint}。檢查它...
-      not_authorized: 只有管​​理該實例設定的人才能更改 AI 的運作位置。
+      not_authorized: 只有管理此執行個體設定的人才能變更 AI 的執行位置。
       read_only:
         ui: 這些 AI 設定目前無法變更。
         legacy_env: AI是由舊的AI環境變數設定的，因此這些設定不能在此處變更。
-        config_file: AI 由 AI 設定檔 (AI_CONFIG) 設置，因此此處無法變更這些設定。
+        config_file: AI 由 AI 設定檔（AI_CONFIG）設定，因此無法在這裡變更這些設定。
       read_only_banner:
         config_file_title: 由AI配置檔設定
         legacy_env_title: 由舊的 AI 環境變數設定（已棄用）
@@ -205,7 +205,7 @@ zh-TW:
           title: 新增端點
           custom: 自訂端點
           unknown_preset: 該提供者不可用。
-          subtitle: 檢查詳細信息，貼上密鑰並保存。
+          subtitle: 確認詳細資料，貼上金鑰後儲存。
         create:
           title: 新增端點
           created: 端點已新增。
@@ -244,7 +244,7 @@ zh-TW:
           base_url: URL
           base_url_placeholder: https://api.example.com/v1
           api_key: 鑰匙
-          api_key_help: 再也沒有出現過。保持原样以保留保存的密钥。
+          api_key_help: 之後不會再顯示。保持原樣即可保留已儲存的金鑰。
           remove_api_key: 刪除已儲存的密鑰
           location: 地點
           base_url_help: 留空則使用供應商自己的 URL。自己網路內的伺服器可以使用 http。
@@ -252,7 +252,7 @@ zh-TW:
           monthly_cost_cap: 每月支出限額（美元）
           monthly_cost_cap_placeholder: 無限制
           json_mode: JSON 模式
-          monthly_cost_cap_help: 統計本月每個家庭透過此鍵撥打的電話 (UTC)。達到極限後，只有付費車型才會停止；價格為 0 美元的車型繼續運行，沒有價格的車型停止。
+          monthly_cost_cap_help: 計算本月（UTC）所有家庭透過這把金鑰的呼叫次數。達到上限後只有付費模型會停止；定價 0 美元的模型繼續執行，沒有定價的模型會停止。
           local_help_title: 這台機器上有一個伺服器
           advanced: 先進的
           local_help: 若 Ollama、LM Studio 或 llama.cpp 執行在 Docker 主機上，請使用 http://host.docker.internal:PORT/v1 並選擇「本機」。若位於代理伺服器之後，請將 host.docker.internal 加入 NO_PROXY。
@@ -380,7 +380,7 @@ zh-TW:
       documents:
         show:
           title: 文件
-          subtitle: 您的文檔文字將在何處進行搜尋。改變模型意味著重新建立索引。
+          subtitle: 您文件的文字會存放在哪裡供搜尋。變更模型就要重新建立索引。
           embedding_model: 嵌入模型
           none: 沒有任何
           one_model_help: 僅一種型號。來自兩個模型的向量無法一起搜尋，因此沒有後備方案；如果沒有，文件搜尋將關閉。家庭中以舊模型建立索引的文件會保留，但在管理員重新索引或刪除前不會被搜尋。
@@ -388,7 +388,7 @@ zh-TW:
           stores:
             pgvector: pgvector（此資料庫）
             qdrant: 奎德蘭特
-            openai: 端點的向量存儲
+            openai: 端點的向量儲存區
           vector_store_endpoint_help: 向量儲存端點上的模型將文件保留在該伺服器上。
           save: 節省
           store_status: 店鋪
@@ -406,7 +406,7 @@ zh-TW:
           search_threshold: 搜尋分數閾值
           search_threshold_help: 分數低於此閾值的搜尋結果不算相符。各模型評分不同；0.3 適合 OpenAI 的儲存，而許多嵌入模型需要更高的值。
         update:
-          saved: 文檔已儲存。
+          saved: 文件已儲存。
           invalid_threshold: 請使用 0 到 1 之間的分數閾值。
       health:
         create:
@@ -625,7 +625,7 @@ zh-TW:
           reindex_body: 每個保留的文件都會再次傳送至 %{where}，新副本產生後即刪除舊副本。檔案未保留的文件維持原狀。
           delete: 刪除較舊副本
           delete_title: 刪除較舊副本？
-          delete_body: 較舊副本會從保存它們的儲存中刪除。這些文件在再次上傳前不會被搜尋。對帳單及其檔案仍保留在保險庫中。
+          delete_body: 較舊的副本會從存放它們的儲存區刪除。這些文件在再次上傳前不會被搜尋。對帳單及其檔案仍保留在保險庫中。
         shadow:
           title: 與第二個模型比較
           body: 允許本伺服器也將部分執行傳送給第二個模型，以比較其答案。這些答案絕不會套用到你的交易。
