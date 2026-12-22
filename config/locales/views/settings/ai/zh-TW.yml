@@ -6,11 +6,12 @@ zh-TW:
         index:
           limit: 每月上限（美元）
           no_limit: 無限制
-          privacy: 這裡不會顯示家庭自己的金鑰、模型及其支出。
+          privacy: 這裡只涵蓋伺服器的金鑰。家庭自己的金鑰、模型及其支出不會顯示在這裡，家庭的對話、提示詞和資料也不會顯示。
           save: 儲存
           subtitle: 每個家庭本月使用伺服器金鑰的 AI 支出，以及其上限。
           usage: 支出明細
           title: 家庭
+          server_key_at_limit: '%{endpoint} 已達到其本身的每月上限，因此該端點上使用伺服器金鑰的付費呼叫已停止。家庭在該端點使用自己的金鑰則不受影響。'
         update:
           invalid: 上限必須是零或以上的金額，留空表示無上限。
           saved: 已儲存 %{family} 的上限。

@@ -11,6 +11,7 @@ zh-CN:
           usage: 支出明细
           subtitle: 本月每个家庭使用服务器密钥产生的 AI 支出及其上限。
           title: 家庭
+          server_key_at_limit: '%{endpoint} 已达到其自身的每月上限，因此该端点上使用服务器密钥的付费调用已停止。家庭在该端点使用自己的密钥则不受影响。'
         update:
           invalid: 上限必须是大于等于零的金额，或留空表示不设上限。
           saved: 已保存 %{family} 的上限。
